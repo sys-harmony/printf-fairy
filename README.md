@@ -96,7 +96,7 @@ Warnings, for ft_printf:
 |---|---|
 | 🔖 Version | Bonus when the Makefile has a `bonus` rule |
 | 📂 Files | a Makefile and `ft_printf.h`; project files not committed, or deleted but still committed; outside git, a `.c` with an active `main()` that the Makefile does not name is left out (warning) |
-| 📖 README | there (failure), with the italic first line, *Description*, *Instructions*, *Resources*, how AI was used and the algorithm (warnings) |
+| 📖 README | there at the root of the repository (failure), with the italic first line, *Description*, *Instructions*, *Resources* and how AI was used (warnings). Any language goes: a translation is checked for its italics, its "42", its headings and its mention of AI; what a pattern cannot read surely is left to the evaluator |
 | 📝 Norm | `norminette` on every graded `.c` and `.h`, `libft/` included |
 | 📋 Prototype | the compiler checks `ft_printf.h` against `int ft_printf(const char *, ...)` |
 | 🔧 Makefile | `$(NAME)`, `all`, `clean`, `fclean`, `re`; `cc -Wall -Wextra -Werror` on every compilation `make -n` shows, sub-makes included; `ar`, no `libtool`; no wildcard; a `libft/` folder has its own Makefile, which the project's one calls (`make -C libft`) |
