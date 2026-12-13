@@ -1,4 +1,17 @@
-# 🧚 printf-fairy
+<p align="center">
+  <img src="assets/banner.svg" alt="printf-fairy: a byte-exact tester for 42's ft_printf" width="100%">
+</p>
+
+<p align="center">
+  <img alt="42 subject v12.1" src="https://img.shields.io/badge/42_subject-v12.1-a21caf?style=flat-square&labelColor=0d1117">
+  <img alt="Linux" src="https://img.shields.io/badge/platform-Linux-a21caf?style=flat-square&labelColor=0d1117&logo=linux&logoColor=white">
+  <img alt="Bash 4.4+" src="https://img.shields.io/badge/Bash-4.4%2B-a21caf?style=flat-square&labelColor=0d1117&logo=gnubash&logoColor=white">
+  <img alt="C" src="https://img.shields.io/badge/engine-C-a21caf?style=flat-square&labelColor=0d1117&logo=c&logoColor=white">
+  <img alt="Valgrind" src="https://img.shields.io/badge/memcheck-Valgrind-a21caf?style=flat-square&labelColor=0d1117">
+  <img alt="runtime ~1.5 s" src="https://img.shields.io/badge/runtime-~1.5_s-a21caf?style=flat-square&labelColor=0d1117">
+</p>
+
+<p align="center"><sub>Parallel fork-per-test runner in C and Bash · fault injection through <code>--wrap</code> · one engine shared by three testers</sub></p>
 
 A tester for 42's **ft_printf** (subject v12.1). About 22,000 formats compared byte for byte with the real `printf`, return values included, plus every check the subject asks for, in about 1.5 seconds.
 
@@ -117,6 +130,7 @@ Linux with `bash` 4.4+, `cc`, `make`, `nm`, `valgrind`, `norminette`, `perl` and
 
 ```
 printf-fairy/
+├── assets/banner.svg    # this page's banner
 ├── run.sh               # the steps; its "fairy core" is shared by the trio
 ├── utils.c              # capture, comparison, malloc wrapper; the C fairy core
 ├── printf_fairy.h       # CHECK, CHECK_UB and SWEEP
