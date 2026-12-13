@@ -60,7 +60,7 @@ The exit status is `0` when everything passed (warnings included), `1` otherwise
 
 Only what did not pass is listed, each time with its reason: the format, the bytes expected and the bytes written (non-printable ones as `\xHH`, long outputs cut around the first difference), a crash signal or a timeout.
 
-Valgrind's findings come summed up, once per issue however many runs and tests hit it: what it is (a leak, an invalid read...), the line of your code where it starts, its callers there, and the runs and tests that showed it. The full reports are kept in `printf-fairy/valgrind.log`; `-v` prints them.
+Valgrind's findings come summed up, once per issue however many runs and tests hit it: what it is (a leak, an invalid read...), the line of your code where it starts, its callers there, and the runs and tests that showed it. At most five issues show, all of them with `-v`. The full reports are kept in `printf-fairy/valgrind.log`, never printed: `-v` adds the tests that passed, not thousands of lines.
 
 ## ⚖️ Failures and warnings
 
