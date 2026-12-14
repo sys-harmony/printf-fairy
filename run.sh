@@ -371,6 +371,31 @@ emitted() {
     [[ $1 =~ ^(memset|memcpy|memmove|__stack_chk_fail|_GLOBAL_OFFSET_TABLE_)$ ]] && ! grep -qw -- "$1" "$TMP/code"
 }
 
+# ---- AddressSanitizer --------------------------------------------------------
+# In the functional tests it catches overflows and uses after free where they
+# happen, crash or not. Leaks stay Valgrind's: it cannot run a sanitized
+# binary. asan_start tries ASan in the background; asan_ready sets ASAN to its
+# flags, or empty, with a warning once, when it does not work here.
+ASAN_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
+export ASAN_OPTIONS=detect_leaks=0:allocator_may_return_null=1
+asan_start() {
+    printf 'int main(void) { return 0; }\n' > "$TMP/probe.c"
+    job asan sh -c "cc $ASAN_FLAGS '$TMP/probe.c' -o '$TMP/probe' && timeout 10 '$TMP/probe'"
+}
+asan_ready() {
+    await asan
+    ASAN=$ASAN_FLAGS
+    [[ $(rc asan) -eq 0 ]] && return
+    ASAN=""
+    [[ -n ${ASAN_SAID:-} ]] && return
+    ASAN_SAID=1
+    step 🧯 AddressSanitizer
+    warn; say "does not work here: memory errors are caught only when they crash"
+    head -n 1 "$TMP/asan.log" | cut -c 1-100 | quote
+    # built but stopped: older ASan versions fail on kernels with more ASLR entropy
+    [[ -x $TMP/probe ]] && say "if the kernel is recent: sudo sysctl vm.mmap_rnd_bits=28"
+}
+
 # ---- test runs ---------------------------------------------------------------
 # died <status>: why a run under timeout ended badly
 died() {
@@ -804,6 +829,7 @@ check_clean_rules() {
 banner PRINTF-FAIRY
 require cc make ar nm tar timeout
 norm_start
+asan_start
 
 step 🔖 Version
 BONUS=0
@@ -877,26 +903,39 @@ debug_copy() {
         | tar -xf - -C "$TMP/$1"
 }
 
-# debug_lib <name> [goal]: the library built with -g in that copy, so that
-# Valgrind reports point to the lines of its sources. CC="cc -g" reaches every
-# $(CC), those of a libft sub-make too; a Makefile that ignores it just stays
-# without lines.
+# debug_lib <name> <cc> [goal]: the library built in that copy with CC="<cc>",
+# which reaches every $(CC), those of a libft sub-make too; a Makefile that
+# ignores it builds the library as it is
 debug_lib() {
-    make -C "$TMP/$1" -j"$JOBS" CC="cc -g" ${2:-} > /dev/null 2>&1 \
-        || make -C "$TMP/$1" CC="cc -g" ${2:-} > /dev/null 2>&1
+    make -C "$TMP/$1" -j"$JOBS" CC="$2" ${3:-} > /dev/null 2>&1 \
+        || make -C "$TMP/$1" CC="$2" ${3:-} > /dev/null 2>&1
     [[ -f $TMP/$1/$NAME ]]
 }
 
-# build_tests <label> <tag> <debug build> <tests...>: links each test file with
-# the library, the one built with -g if that worked, else the project's own
+# debug_libs [goal] [suffix]: the libraries the tests link with, built in
+# copies, in the background: with -g for Valgrind, whose reports then point to
+# the lines of the sources, and with ASan for the other tests
+debug_libs() {
+    local d
+    for d in debug sanitized; do debug_copy "$d${2:-}"; done
+    job "debug${2:-}" debug_lib "debug${2:-}" "cc -g" ${1:-}
+    job "sanitized${2:-}" debug_lib "sanitized${2:-}" "cc -g $ASAN_FLAGS" ${1:-}
+}
+
+# build_tests <label> <tag> <suffix> <tests...>: links each test file with the
+# library of debug_libs (the project's own if that build failed): the leak
+# tests with the -g one, the others with the ASan one, when ASan works
 build_tests() {
-    local label=$1 tag=$2 dbg=$3 t errors="" lib=.
+    local label=$1 tag=$2 sfx=$3 t lib flags errors=""
     shift 3
+    asan_ready
     step 🔨 "$label"
-    await "$dbg"
-    [[ $(rc "$dbg") -eq 0 ]] && lib=$TMP/$dbg
     for t in "$@"; do
-        job "cc_$tag$t" cc -g -Wall -Wextra -Wno-format "$TESTER/$t.c" "$TESTER/utils.c" \
+        lib=debug$sfx flags=""
+        [[ $t == basic_* && -n $ASAN ]] && lib=sanitized$sfx flags=$ASAN
+        await "$lib"
+        if [[ $(rc "$lib") -eq 0 ]]; then lib=$TMP/$lib; else lib=.; fi
+        job "cc_$tag$t" cc -g $flags -Wall -Wextra -Wno-format "$TESTER/$t.c" "$TESTER/utils.c" \
             -o "$TMP/$tag$t" -no-pie -L"$lib" -lftprintf -Wl,--wrap=malloc
     done
     for t in "$@"; do
@@ -906,16 +945,15 @@ build_tests() {
     if [[ -z $errors ]]; then ok; else fail; printf '%s' "$errors" | quote; exit 1; fi
 }
 
-# The -g libraries are built in copies, in the background, beside the build
-debug_copy debug; job debug debug_lib debug
-if [[ $BONUS -eq 1 ]]; then debug_copy debug_bonus; job debug_bonus debug_lib debug_bonus bonus; fi
+debug_libs
+[[ $BONUS -eq 1 ]] && debug_libs bonus _bonus
 
 # The runs of a part start as soon as it is built, in the background: the
 # mandatory tests run while the bonus builds.
 build Build
 check_clean_rules
 externals "External functions"
-build_tests "Test build" m_ debug basic_tests leak_tests
+build_tests "Test build" m_ "" basic_tests leak_tests
 queue main m_basic tests "basic_tests" "$TMP/m_basic_tests"
 queue main m_leak memcheck "leak_tests" "$TMP/m_leak_tests"
 
@@ -923,7 +961,7 @@ if [[ $BONUS -eq 1 ]]; then
     # The mandatory tests run again: a bonus often rewrites every conversion
     build "Bonus build" bonus
     externals "Bonus external functions"
-    build_tests "Bonus test build" b_ debug_bonus basic_tests basic_tests_bonus leak_tests leak_tests_bonus
+    build_tests "Bonus test build" b_ _bonus basic_tests basic_tests_bonus leak_tests leak_tests_bonus
     queue bonus b_basic tests "basic_tests (bonus build)" "$TMP/b_basic_tests"
     queue bonus b_basic_bonus tests "basic_tests_bonus" "$TMP/b_basic_tests_bonus"
     queue bonus b_leak memcheck "leak_tests (bonus build)" "$TMP/b_leak_tests"
