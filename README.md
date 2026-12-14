@@ -9,13 +9,13 @@
   <img alt="Bash 4.4+" src="https://img.shields.io/badge/Bash-4.4%2B-a21caf?style=flat-square&labelColor=0d1117&logo=gnubash&logoColor=white">
   <img alt="C" src="https://img.shields.io/badge/engine-C-a21caf?style=flat-square&labelColor=0d1117&logo=c&logoColor=white">
   <img alt="AddressSanitizer and Valgrind" src="https://img.shields.io/badge/memcheck-ASan_%2B_Valgrind-a21caf?style=flat-square&labelColor=0d1117">
-  <img alt="runtime ~1.5 s" src="https://img.shields.io/badge/runtime-~1.5_s-a21caf?style=flat-square&labelColor=0d1117">
+  <img alt="runtime ~2 s" src="https://img.shields.io/badge/runtime-~2_s-a21caf?style=flat-square&labelColor=0d1117">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-a21caf?style=flat-square&labelColor=0d1117">
 </p>
 
 <p align="center"><sub>Parallel fork-per-test runner in C and Bash · fault injection through <code>--wrap</code> · one engine shared by three testers</sub></p>
 
-A tester for 42's **ft_printf** (subject v12.1). About 22,000 formats compared byte for byte with the real `printf`, return values included, under AddressSanitizer, leaks under Valgrind, plus every check the subject asks for, in about 1.5 seconds.
+A tester for 42's **ft_printf** (subject v12.1). About 22,000 formats compared byte for byte with the real `printf`, return values included, under AddressSanitizer, leaks under Valgrind, plus every check the subject asks for, in about 2 seconds.
 
 Part of a trio with [libft-fairy](https://github.com/sys-harmony/libft-fairy) and [gnl-fairy](https://github.com/sys-harmony/gnl-fairy): same display, same verdicts, same engine.
 
@@ -75,7 +75,7 @@ The exit status is `0` when everything passed (warnings included), `1` otherwise
 ║            OH NO... YOU FAILED!            ║
 ╚════════════════════════════════════════════╝
 
-✘ Tests · 2/46 tests failed · 1.37s
+✘ Tests · 2/52 tests failed · 1.84s
 ```
 
 Only what did not pass is listed, each time with its reason: the format, the bytes expected and the bytes written (non-printable ones as `\xHH`, long outputs cut around the first difference), a crash signal or a timeout. Tests are built with `-g`: what follows points to your file and line.
