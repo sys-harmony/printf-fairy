@@ -91,7 +91,7 @@ Warnings, for ft_printf:
 - a README that does not look like the subject's description
 - project files that git does not track, hence not graded, or deleted but still committed, hence graded
 - outside git, a `.c` with an active `main()` that the build does not use (a local test): left out of the checks, and named; a `main()` in a comment does not count, one left in a built source stays graded
-- `norminette` or `valgrind` missing: that check did not run
+- `norminette` or `valgrind` missing: that check did not run (the tester gives the command that installs norminette)
 
 ## 🧪 What is checked
 
@@ -128,7 +128,7 @@ Warnings, for ft_printf:
 
 ## 📋 Requirements
 
-Linux with `bash` 4.4+, `cc`, `make`, `nm`, `valgrind`, `norminette`, `perl` and coreutils. The reference is glibc's `printf` (`(nil)` for a `NULL` `%p`), as on 42's machines.
+Linux with `bash` 4.4+, `cc`, `make`, `nm`, `valgrind`, `norminette` (`pipx install norminette`), `perl` and coreutils. The reference is glibc's `printf` (`(nil)` for a `NULL` `%p`), as on 42's machines.
 
 ## 📁 Structure
 
