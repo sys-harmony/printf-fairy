@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/sys-harmony/printf-fairy/actions/workflows/selftest.yml"><img alt="selftest" src="https://img.shields.io/github/actions/workflow/status/sys-harmony/printf-fairy/selftest.yml?branch=main&style=flat-square&label=selftest&labelColor=0d1117"></a>
   <img alt="42 subject v12.1" src="https://img.shields.io/badge/42_subject-v12.1-a21caf?style=flat-square&labelColor=0d1117">
   <img alt="Linux" src="https://img.shields.io/badge/platform-Linux-a21caf?style=flat-square&labelColor=0d1117&logo=linux&logoColor=white">
   <img alt="Bash 4.4+" src="https://img.shields.io/badge/Bash-4.4%2B-a21caf?style=flat-square&labelColor=0d1117&logo=gnubash&logoColor=white">
@@ -126,6 +127,10 @@ Warnings, for ft_printf:
 - `-Wl,--wrap=malloc` routes the library's `malloc` through the tester, which can make the n-th one fail.
 - The library is built again with `-g` in a copy of the project (`make CC="cc -g"`, libft sub-make included), so that Valgrind reports point to your lines; a Makefile that ignores `CC` just leaves them without.
 
+## ✅ Self-test
+
+The tester is tested too. `selftest/project/` holds a reference project that must pass without a warning, `selftest/bugs/` one patch per bug the tester must catch, each with the lines it must report. `selftest/selftest.sh` runs the tester on all of them, as cloned in a project; GitHub Actions does it on every push and pull request, on Ubuntu 22.04 as on 42's machines and on the latest Ubuntu, and keeps the traces.
+
 ## 📋 Requirements
 
 Linux with `bash` 4.4+, `cc`, `make`, `nm`, `valgrind`, `norminette` (`pipx install norminette`), `perl` and coreutils. The reference is glibc's `printf` (`(nil)` for a `NULL` `%p`), as on 42's machines.
@@ -134,6 +139,7 @@ Linux with `bash` 4.4+, `cc`, `make`, `nm`, `valgrind`, `norminette` (`pipx inst
 
 ```
 printf-fairy/
+├── .github/workflows/   # the self-test, on every push
 ├── assets/banner.svg    # this page's banner
 ├── LICENSE              # MIT
 ├── run.sh               # the steps; its "fairy core" is shared by the trio
@@ -142,7 +148,8 @@ printf-fairy/
 ├── basic_tests.c        # mandatory conversions
 ├── basic_tests_bonus.c  # flags, undefined combinations, sweeps
 ├── leak_tests.c         # under Valgrind
-└── leak_tests_bonus.c   # under Valgrind, bonus paths
+├── leak_tests_bonus.c   # under Valgrind, bonus paths
+└── selftest/            # a reference project, the bugs it must catch
 ```
 
 Adding a test: write a function of `CHECK()` calls and add it to its group's table.
