@@ -13,13 +13,13 @@
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-a21caf?style=flat-square&labelColor=0d1117">
 </p>
 
-<p align="center"><sub>Parallel fork-per-test runner in C and Bash · fault injection through <code>--wrap</code> · one engine shared by three testers</sub></p>
+<p align="center"><sub>Parallel fork-per-test runner in C and Bash · fault injection through <code>--wrap</code> · one engine shared by four testers</sub></p>
 
 A tester for 42's **ft_printf** (subject v12.1). About 22,000 formats compared byte for byte with the real `printf`, return values included, under AddressSanitizer, leaks under Valgrind, plus every check the subject asks for, in about 2 seconds.
 
-Part of a trio with [libft-fairy](https://github.com/sys-harmony/libft-fairy) and [gnl-fairy](https://github.com/sys-harmony/gnl-fairy): same display, same verdicts, same engine.
+One of four testers, with [libft-fairy](https://github.com/sys-harmony/libft-fairy), [gnl-fairy](https://github.com/sys-harmony/gnl-fairy) and [codexion-fairy](https://github.com/sys-harmony/codexion-fairy): same display, same verdicts, same engine.
 
-**Under the hood:** a Bash driver checks the subject's rules while the test binaries build in parallel, then runs them on every core. Each test forks into its own process with a timeout, `-Wl,--wrap` makes `malloc` fail on demand, and AddressSanitizer and Valgrind reports come down to the faulty line of your code. One engine for the three testers, itself tested on every push against a reference project and known bugs.
+**Under the hood:** a Bash driver checks the subject's rules while the test binaries build in parallel, then runs them on every core. Each test forks into its own process with a timeout, `-Wl,--wrap` makes `malloc` fail on demand, and AddressSanitizer and Valgrind reports come down to the faulty line of your code. One engine for the four testers, itself tested on every push against a reference project and known bugs.
 
 ## 🚀 Usage
 
@@ -147,7 +147,7 @@ printf-fairy/
 ├── .github/workflows/   # the self-test, on every push
 ├── assets/banner.svg    # this page's banner
 ├── LICENSE              # MIT
-├── run.sh               # the steps; its "fairy core" is shared by the trio
+├── run.sh               # the steps; its "fairy core" is shared by the four testers
 ├── utils.c              # capture, comparison, malloc wrapper; the C fairy core
 ├── printf_fairy.h       # CHECK, CHECK_UB and SWEEP
 ├── basic_tests.c        # mandatory conversions
