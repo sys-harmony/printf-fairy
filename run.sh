@@ -396,6 +396,13 @@ asan_ready() {
     [[ -x $TMP/probe ]] && say "if the kernel is recent: sudo sysctl vm.mmap_rnd_bits=28"
 }
 
+# ---- Valgrind ----------------------------------------------------------------
+# Without the debug symbols of the C library, it may not start, or accuse
+# correct code. valgrind_start tries it in the background; valgrind_ready sets
+# VALGRIND: 0 when it works, 127 when it is not there.
+valgrind_start() { job valgrind valgrind --error-exitcode=1 true; }
+valgrind_ready() { await valgrind; VALGRIND=$(rc valgrind); }
+
 # ---- test runs ---------------------------------------------------------------
 # died <status>: why a run under timeout ended badly
 died() {
@@ -435,7 +442,7 @@ tests() {
 memcheck() {
     local log=$TMP/vg.$BASHPID rc note="" mode=KO
     echo "$1" > "$TMP/$JOB.vgt"
-    if ! command -v valgrind > /dev/null; then      # vg_summary says it once
+    if [[ $VALGRIND -ne 0 ]]; then      # vg_summary says it once
         echo "0 0 1 vg" >> "$FAIRY_STATS"
         return 2
     fi
@@ -585,9 +592,19 @@ vg_summary() {
         { printf '═══ %s\n\n' "$(cat "$TMP/$name.vgt")"; cat "$TMP/$name.vgraw"; echo; } >> "$VG_LOG"
     done
     [[ $total -eq 0 ]] && return
-    if ! command -v valgrind > /dev/null; then
-        section "valgrind"; say "valgrind not found: leaks NOT checked"
-        say "to install it: $(install_hint valgrind)"
+    if [[ $VALGRIND -ne 0 ]]; then
+        section "valgrind"
+        if [[ $VALGRIND -eq 127 ]]; then
+            say "valgrind not found: leaks NOT checked"
+            say "to install it: $(install_hint valgrind)"
+        else
+            say "valgrind does not work here: leaks NOT checked"
+            if grep -q "function redirection" "$TMP/valgrind.log"; then
+                say "it needs the debug symbols of the C library: $(install_hint libc6-dbg)"
+            else
+                tail -n 3 "$TMP/valgrind.log" | cut -c 1-100 | quote
+            fi
+        fi
         SEP=3
         return
     fi
@@ -832,6 +849,7 @@ banner PRINTF-FAIRY
 require cc make ar nm tar timeout
 norm_start
 asan_start
+valgrind_start
 
 step 🔖 Version
 BONUS=0
@@ -931,6 +949,7 @@ build_tests() {
     local label=$1 tag=$2 sfx=$3 t lib flags errors=""
     shift 3
     asan_ready
+    valgrind_ready
     step 🔨 "$label"
     for t in "$@"; do
         lib=debug$sfx flags=""
