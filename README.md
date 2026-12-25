@@ -78,7 +78,7 @@ The exit status is `0` when everything passed (warnings included), `1` otherwise
 ║            OH NO... YOU FAILED!            ║
 ╚════════════════════════════════════════════╝
 
-✘ Tests · 2/52 tests failed · 1.84s
+✘ Tests · 2/55 tests failed · 1.84s
 ```
 
 Only what did not pass is listed, each time with its reason: the format, the bytes expected and the bytes written (non-printable ones as `\xHH`, long outputs cut around the first difference), a crash signal or a timeout. Tests are built with `-g`: what follows points to your file and line.
@@ -98,6 +98,7 @@ Warnings, for ft_printf:
 - a combination the C standard leaves undefined (flag `0` on `%s`, `+` on `%u`, a precision on `%p`, `%5%`...) that differs from glibc
 - a return value other than `-1` when stdout is closed (write errors are not in the subject)
 - what evaluators often try although it is undefined: `ft_printf(NULL)` not returning `-1` or crashing, a format ending in `%` read past its end, an unknown conversion (`%k`) crashing
+- bugs that the output does not show: a signed overflow on `INT_MIN`, `%.3s` reading past the 3 characters it prints
 - a README that does not look like the subject's description
 - project files that git does not track, hence not graded, or deleted but still committed, hence graded
 - outside git, a `.c` with an active `main()` that the build does not use (a local test): left out of the checks, and named; a `main()` in a comment does not count, one left in a built source stays graded
@@ -114,7 +115,7 @@ Warnings, for ft_printf:
 | 📋 Prototype | the compiler checks `ft_printf.h` against `int ft_printf(const char *, ...)` |
 | 🔧 Makefile | `$(NAME)`, `all`, `clean`, `fclean`, `re`; `cc -Wall -Wextra -Werror` on every compilation `make -n` shows, sub-makes included; `ar`, no `libtool`; no wildcard; a `libft/` folder has its own Makefile, which the project's one calls (`make -C libft`) |
 | 📦 Build | a build from scratch, then `make` again must not relink; same for `make bonus` |
-| 🧼 Clean rules | in a copy of the project: `make clean` removes every object (a warning if it removes `libftprintf.a` too), `make re` rebuilds the library, `make fclean` leaves no object and no library, `libft/` included |
+| 🧼 Clean rules | in a copy of the project: `make clean` removes every object (a warning if it removes `libftprintf.a` too), `make re` rebuilds the library, `make fclean` leaves no object and no library, `libft/` included; when a changed header rebuilds nothing, a line says so, without a warning: the subject does not ask for it |
 | 🔍 External functions | in `libftprintf.a` itself: `malloc`, `free`, `write` only. `memset`, `memcpy` and `__stack_chk_fail` the compiler emits on its own are allowed, unless written in the sources |
 | 🧪 Tests | below, against the mandatory build, then everything again against the bonus build |
 
@@ -122,7 +123,7 @@ Warnings, for ft_printf:
 
 **Robustness:** each `malloc` failing in turn (no crash allowed), stdout closed (warning).
 
-**Outside the subject (warnings):** `ft_printf(NULL)`, `"abc%"` and `"[%k]"`. These formats sit at the very end of a page whose next page is unreadable, so reading past their `'\0'` crashes instead of going unnoticed.
+**Outside the subject (warnings):** `ft_printf(NULL)`, `"abc%"` and `"[%k]"`. These formats sit at the very end of a page whose next page is unreadable, so reading past their `'\0'` crashes instead of going unnoticed. Then `INT_MIN`, `INT_MAX` and `UINT_MAX` with the compiler's signed overflow check and, in the bonus, `%.3s` of an array of 3 characters without a `'\0'`, which the C standard allows.
 
 **Bonus:** one test per classic pitfall (`0` ignored with `-` or a precision, `#` with 0, `+` beats space, `.0` on 0, `%10s` on `NULL`...), the undefined combinations (warnings), then **exhaustive sweeps**: every combination of 15 flag sets × 5 widths × 7 precisions × values, for each conversion. `defined()` sorts them: what the standard defines must match glibc, the rest only warns.
 
@@ -134,7 +135,7 @@ Warnings, for ft_printf:
 - Every test runs in its own process with a timeout: a crash or an infinite loop fails that test only, and the remaining timeouts shrink to 1 second.
 - The mandatory tests run in the background while the bonus builds; norminette starts at once. Every core of the machine is used. The clean rules are tried in a copy of the project, beside the other steps.
 - `-Wl,--wrap=malloc` routes the library's `malloc` through the tester, which can make the n-th one fail.
-- The library is built again in two copies of the project, `libft/` sub-make included: with `make CC="cc -g -fsanitize=address"` for the functional tests, with `CC="cc -g"` for the leak tests under Valgrind. ASan, compiled in, is fast enough for every test and catches overflows even without a crash, on the stack too; Valgrind, 20 to 50 times slower, catches leaks and uninitialised values. A Makefile that ignores `CC` gets neither.
+- The library is built again in two copies of the project, `libft/` sub-make included: with `make CC="cc -g -fsanitize=address"` (and the signed overflow check, where `cc` has it) for the functional tests, with `CC="cc -g"` for the leak tests under Valgrind. ASan, compiled in, is fast enough for every test and catches overflows even without a crash, on the stack too; Valgrind, 20 to 50 times slower, catches leaks and uninitialised values. A Makefile that ignores `CC` gets neither.
 - The test binaries print every test and tag the lines only `-v` shows: one run gives the terminal its view, and the trace of `--log` the full one.
 
 ## ✅ Self-test

@@ -172,9 +172,32 @@ static const t_test	g_sweep_tests[] = {
 	{"%p: 1,575 formats", sweep_p_test},
 };
 
+/* ************************************************************************** */
+/*                           outside the subject                              */
+/* ************************************************************************** */
+
+/*
+ * With a precision, %s takes an array without a '\0' (C11 7.21.6.1): reading
+ * past the precision shows under ASan only, and only warns.
+ */
+static void	precision_array_test(void) {
+	char	*s = malloc(3);
+
+	if (!s)
+		die("printf-fairy: malloc");
+	memcpy(s, "abc", 3);
+	CHECK("[%.3s] [%10.2s] [%-6.3s]", s, s, s);
+}
+
+static const t_test	g_outside_tests[] = {
+	{"%.3s of an array of 3 characters without '\\0'", precision_array_test},
+};
+
 int	main(void) {
 	RUN_GROUP("ft_printf flags (bonus)", g_flag_tests);
 	RUN_GROUP("ft_printf undefined combinations (bonus)", g_ub_tests);
 	RUN_GROUP("ft_printf exhaustive sweeps (bonus)", g_sweep_tests);
+	g_lenient = 1;
+	RUN_GROUP("ft_printf outside the subject (bonus, warnings)", g_outside_tests);
 	return fairy_summary();
 }
