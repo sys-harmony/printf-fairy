@@ -114,7 +114,7 @@ Warnings, for ft_printf:
 | 📋 Prototype | the compiler checks `ft_printf.h` against `int ft_printf(const char *, ...)` |
 | 🔧 Makefile | `$(NAME)`, `all`, `clean`, `fclean`, `re`; `cc -Wall -Wextra -Werror` on every compilation `make -n` shows, sub-makes included; `ar`, no `libtool`; no wildcard; a `libft/` folder has its own Makefile, which the project's one calls (`make -C libft`) |
 | 📦 Build | a build from scratch, then `make` again must not relink; same for `make bonus` |
-| 🧼 Clean rules | in a copy of the project: `make clean` removes every object (a warning if it removes `libftprintf.a` too), `make re` rebuilds the library, `make fclean` leaves no object and no library, `libft/` included |
+| 🧼 Clean rules | in a copy of the project: `make clean` removes every object (a warning if it removes `libftprintf.a` too), `make re` rebuilds the library, `make fclean` leaves no object and no library, `libft/` included; when a changed header rebuilds nothing, a line says so, without a warning: the subject does not ask for it |
 | 🔍 External functions | in `libftprintf.a` itself: `malloc`, `free`, `write` only. `memset`, `memcpy` and `__stack_chk_fail` the compiler emits on its own are allowed, unless written in the sources |
 | 🧪 Tests | below, against the mandatory build, then everything again against the bonus build |
 
