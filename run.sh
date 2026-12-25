@@ -943,6 +943,10 @@ banner PRINTF-FAIRY
 require cc make ar nm tar timeout
 norm_start
 asan_start
+# Signed overflows too, when cc can: undefined, but the result is often right,
+# so the test on them only warns
+UBSAN=-fsanitize=signed-integer-overflow
+job ubsan cc $ASAN_FLAGS $UBSAN "$TMP/probe.c" -o "$TMP/ubsan_probe"
 valgrind_start
 
 step 🔖 Version
@@ -1031,9 +1035,11 @@ debug_lib() {
 # the lines of the sources, and with ASan for the other tests
 debug_libs() {
     local d
+    await ubsan
+    [[ $(rc ubsan) -eq 0 ]] || UBSAN=""
     for d in debug sanitized; do debug_copy "$d${2:-}"; done
     job "debug${2:-}" debug_lib "debug${2:-}" "cc -g" ${1:-}
-    job "sanitized${2:-}" debug_lib "sanitized${2:-}" "cc -g $ASAN_FLAGS" ${1:-}
+    job "sanitized${2:-}" debug_lib "sanitized${2:-}" "cc -g $ASAN_FLAGS $UBSAN" ${1:-}
 }
 
 # build_tests <label> <tag> <suffix> <tests...>: links each test file with the
@@ -1047,7 +1053,7 @@ build_tests() {
     step 🔨 "$label"
     for t in "$@"; do
         lib=debug$sfx flags=""
-        [[ $t == basic_* && -n $ASAN ]] && lib=sanitized$sfx flags=$ASAN
+        [[ $t == basic_* && -n $ASAN ]] && lib=sanitized$sfx flags="$ASAN $UBSAN"
         await "$lib"
         if [[ $(rc "$lib") -eq 0 ]]; then lib=$TMP/$lib; else lib=.; fi
         job "cc_$tag$t" cc -g $flags -Wall -Wextra -Wno-format "$TESTER/$t.c" "$TESTER/utils.c" \

@@ -197,10 +197,38 @@ static void	unknown_conversion_test(void) {
 	ft_printf(at_page_end("[%k]"));
 }
 
+/*
+ * The sanitizer writes "f.c:12:3: runtime error: signed integer overflow: ..."
+ * on stderr and goes on: that line becomes the warning.
+ */
+static void	warn_overflow(const char *call) {
+	char	line[256];
+	ssize_t	n = pread(STDERR_FILENO, line, sizeof(line) - 1, 0);
+
+	if (n <= 0)
+		return ;
+	line[n] = '\0';
+	line[strcspn(line, "\n")] = '\0';
+	if (ftruncate(STDERR_FILENO, 0) < 0 || lseek(STDERR_FILENO, 0, SEEK_SET) < 0)
+		die("printf-fairy: stderr");
+	fail("%s: %s", call, line);
+}
+
+#define NO_OVERFLOW(call) do { call; warn_overflow(#call); } while (0)
+
+/* The output is right most of the time, but not promised to be. */
+static void	overflow_test(void) {
+	silence_stdout();
+	NO_OVERFLOW(ft_printf("%d", INT_MIN));
+	NO_OVERFLOW(ft_printf("%i", INT_MAX));
+	NO_OVERFLOW(ft_printf("%u %x", UINT_MAX, UINT_MAX));
+}
+
 static const t_test	g_outside_tests[] = {
 	{"ft_printf(NULL): -1 like printf", null_format_test},
 	{"\"abc%\": nothing read past the format", lone_percent_test},
 	{"\"[%k]\": unknown conversion, no crash", unknown_conversion_test},
+	{"%d %i %u %x: INT_MIN, INT_MAX, UINT_MAX, no signed overflow", overflow_test},
 };
 
 int	main(void) {
